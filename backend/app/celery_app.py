@@ -10,22 +10,21 @@ load_dotenv()
 REDIS_URL = os.getenv(
     "REDIS_URL",
     "redis://localhost:6379"
-).strip()
+).strip().rstrip("/")
 
 parsed_url = urlsplit(REDIS_URL)
+
+REDIS_SSL = {}
 
 if parsed_url.scheme == "rediss":
     REDIS_SSL = {
         "ssl_cert_reqs": ssl.CERT_REQUIRED
     }
-    REDIS_URL = REDIS_URL.rstrip("/")
-else:
-    REDIS_SSL = {}
 
 celery_app = Celery(
     "smarthire",
-    broker=f"{REDIS_URL}/1",
-    backend=f"{REDIS_URL}/1",
+    broker=f"{REDIS_URL}/0",
+    backend=f"{REDIS_URL}/0",
     include=["app.tasks.resume_tasks"]
 )
 
